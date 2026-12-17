@@ -1,0 +1,99 @@
+$date
+	Fri Dec 18 01:30:05 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_forwarding $end
+$var wire 2 ! ForwardB [1:0] $end
+$var wire 2 " ForwardA [1:0] $end
+$var reg 1 # exmem_MemRead $end
+$var reg 1 $ exmem_RegWrite $end
+$var reg 5 % exmem_rd [4:0] $end
+$var reg 1 & memwb_RegWrite $end
+$var reg 5 ' memwb_rd [4:0] $end
+$var reg 5 ( rs1 [4:0] $end
+$var reg 5 ) rs2 [4:0] $end
+$scope module uut $end
+$var wire 1 # exmem_MemRead $end
+$var wire 1 $ exmem_RegWrite $end
+$var wire 5 * exmem_rd [4:0] $end
+$var wire 1 & memwb_RegWrite $end
+$var wire 5 + memwb_rd [4:0] $end
+$var wire 5 , rs1 [4:0] $end
+$var wire 5 - rs2 [4:0] $end
+$var reg 2 . ForwardA [1:0] $end
+$var reg 2 / ForwardB [1:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b0 /
+b0 .
+b110 -
+b101 ,
+b0 +
+b0 *
+b110 )
+b101 (
+b0 '
+0&
+b0 %
+0$
+0#
+b0 "
+b0 !
+$end
+#10000
+b10 "
+b10 .
+1$
+b101 %
+b101 *
+#20000
+b1 !
+b1 /
+b0 "
+b0 .
+1&
+b110 '
+b110 +
+0$
+#30000
+b10 "
+b10 .
+b0 !
+b0 /
+b101 '
+b101 +
+1$
+#40000
+b0 "
+b0 .
+0&
+1#
+#50000
+1&
+b0 '
+b0 +
+0#
+b0 %
+b0 *
+b0 (
+b0 ,
+#60000
+b10 !
+b10 /
+b1 "
+b1 .
+b101 '
+b101 +
+b110 %
+b110 *
+b101 (
+b101 ,
+#70000

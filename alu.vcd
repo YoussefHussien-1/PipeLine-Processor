@@ -1,0 +1,78 @@
+$date
+	Thu Dec 17 17:48:14 2026
+$end
+$version
+	Icarus Verilog
+$end
+$timescale
+	1ps
+$end
+$scope module tb_alu $end
+$var wire 64 ! result [63:0] $end
+$var wire 1 " Zero $end
+$var reg 64 # A [63:0] $end
+$var reg 4 $ ALUControl [3:0] $end
+$var reg 64 % B [63:0] $end
+$scope module uut $end
+$var wire 64 & A [63:0] $end
+$var wire 4 ' ALUControl [3:0] $end
+$var wire 64 ( B [63:0] $end
+$var wire 1 " Zero $end
+$var reg 64 ) result [63:0] $end
+$upscope $end
+$upscope $end
+$enddefinitions $end
+#0
+$dumpvars
+b1111 )
+b101 (
+b10 '
+b1010 &
+b101 %
+b10 $
+b1010 #
+0"
+b1111 !
+$end
+#10000
+0"
+b101 !
+b101 )
+b110 $
+b110 '
+#20000
+1"
+b0 !
+b0 )
+b0 $
+b0 '
+#30000
+0"
+b1111 !
+b1111 )
+b1 $
+b1 '
+#40000
+0"
+b1111 !
+b1111 )
+b11 $
+b11 '
+#50000
+0"
+b101000000 !
+b101000000 )
+b100 $
+b100 '
+#60000
+1"
+b0 !
+b0 )
+b101 $
+b101 '
+#70000
+b110 $
+b110 '
+b101 #
+b101 &
+#80000
