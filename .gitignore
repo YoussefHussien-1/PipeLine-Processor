@@ -1,5 +1,8 @@
+# Simulation output files
 *.vcd
+*.vvp
 *.fst
 *.ghw
 *.out
+
 !waveforms/.gitkeep
