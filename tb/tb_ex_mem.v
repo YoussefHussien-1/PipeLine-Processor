@@ -186,32 +186,40 @@ module tb_ex_mem;
 
         $display("PASS: EX_MEM Store instruction");
 
-        // Test 5: Bubble
+
+        // Test 5: Pipeline Bubble
         @(negedge clk);
 
         valid_in = 0;
 
+        // Intentionally set control signals to 1
+        RegWrite_in = 1;
+        MemRead_in  = 1;
+        MemWrite_in = 1;
+        MemToReg_in = 1;
+
+        // Set non-zero data inputs
         alu_result_in = 64'd999;
         store_data_in = 64'd888;
         rd_in = 5'd15;
-
-        RegWrite_in = 1;
-        MemRead_in = 1;
-        MemWrite_in = 1;
-        MemToReg_in = 1;
 
         @(posedge clk);
         #1;
 
         if (valid_out !== 1'b0 ||
-            alu_result_out !== 64'd999 ||
-            store_data_out !== 64'd888 ||
-            rd_out !== 5'd15 ||
-            RegWrite_out !== 1'b1 ||
-            MemRead_out !== 1'b1 ||
-            MemWrite_out !== 1'b1 ||
-            MemToReg_out !== 1'b1)
-            $fatal(1, "EX_MEM Test 6 failed: Bubble update");
+            RegWrite_out !== 1'b0 ||
+            MemRead_out !== 1'b0 ||
+            MemWrite_out !== 1'b0 ||
+            MemToReg_out !== 1'b0 ||
+            alu_result_out !== 64'b0 ||
+            store_data_out !== 64'b0 ||
+            rd_out !== 5'b0) begin
+
+            $fatal(1, "FAIL: EX_MEM Bubble test");
+        end
+
+        $display("PASS: EX_MEM Bubble test");
+
 
         $display("PASS: EX_MEM Bubble update");
 

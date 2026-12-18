@@ -4,7 +4,6 @@ module EX_MEM (
     input wire reset,
 
     input wire valid_in,
-
     input wire [63:0] alu_result_in,
     input wire [63:0] store_data_in,
     input wire [4:0] rd_in,
@@ -15,7 +14,6 @@ module EX_MEM (
     input wire MemToReg_in,
 
     output reg valid_out,
-
     output reg [63:0] alu_result_out,
     output reg [63:0] store_data_out,
     output reg [4:0] rd_out,
@@ -28,30 +26,43 @@ module EX_MEM (
 
     always @(posedge clk) begin
 
+        // Synchronous Reset
         if (reset) begin
-            valid_out      <= 1'b0;
+            valid_out       <= 1'b0;
+            alu_result_out  <= 64'b0;
+            store_data_out  <= 64'b0;
+            rd_out          <= 5'b0;
 
-            alu_result_out <= 64'b0;
-            store_data_out <= 64'b0;
-            rd_out         <= 5'b0;
-
-            RegWrite_out   <= 1'b0;
-            MemRead_out    <= 1'b0;
-            MemWrite_out   <= 1'b0;
-            MemToReg_out   <= 1'b0;
+            RegWrite_out    <= 1'b0;
+            MemRead_out     <= 1'b0;
+            MemWrite_out    <= 1'b0;
+            MemToReg_out    <= 1'b0;
         end
 
+        // Pipeline Bubble
+        else if (!valid_in) begin
+            valid_out       <= 1'b0;
+            alu_result_out  <= 64'b0;
+            store_data_out  <= 64'b0;
+            rd_out          <= 5'b0;
+
+            RegWrite_out    <= 1'b0;
+            MemRead_out     <= 1'b0;
+            MemWrite_out    <= 1'b0;
+            MemToReg_out    <= 1'b0;
+        end
+
+        // Normal Instruction
         else begin
-            valid_out      <= valid_in;
+            valid_out       <= valid_in;
+            alu_result_out  <= alu_result_in;
+            store_data_out  <= store_data_in;
+            rd_out          <= rd_in;
 
-            alu_result_out <= alu_result_in;
-            store_data_out <= store_data_in;
-            rd_out         <= rd_in;
-
-            RegWrite_out   <= RegWrite_in;
-            MemRead_out    <= MemRead_in;
-            MemWrite_out   <= MemWrite_in;
-            MemToReg_out   <= MemToReg_in;
+            RegWrite_out    <= RegWrite_in;
+            MemRead_out     <= MemRead_in;
+            MemWrite_out    <= MemWrite_in;
+            MemToReg_out    <= MemToReg_in;
         end
 
     end
