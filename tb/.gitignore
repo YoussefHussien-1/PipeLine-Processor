@@ -1,0 +1,11 @@
+
+*.vvp
+*.vcd
+*.out
+*.log
+*.exe
+.DS_Store
+.vscode/
+# Simulation output files
+*.vcd
+*.vvp
