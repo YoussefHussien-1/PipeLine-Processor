@@ -1,4 +1,3 @@
-
 `timescale 1ns / 1ps
 
 module tb_ex_mem;
@@ -55,7 +54,7 @@ module tb_ex_mem;
         .MemToReg_out(MemToReg_out)
     );
 
-    // Clock generation
+    // Clock generation: 10 ns period
     initial begin
         clk = 0;
         forever #5 clk = ~clk;
@@ -66,23 +65,9 @@ module tb_ex_mem;
         $dumpfile("ex_mem.vcd");
         $dumpvars(0, tb_ex_mem);
 
-        // Test 1: Reset
-        reset = 1;
-
-        valid_in = 0;
-        alu_result_in = 0;
-        store_data_in = 0;
-        rd_in = 0;
-
-        RegWrite_in = 0;
-        MemRead_in = 0;
-        MemWrite_in = 0;
-        MemToReg_in = 0;
-
-        #10;
+        // Initial values
         reset = 0;
 
-        // Test 2: Normal instruction
         valid_in = 1;
 
         alu_result_in = 64'd30;
@@ -94,7 +79,56 @@ module tb_ex_mem;
         MemWrite_in = 0;
         MemToReg_in = 0;
 
-        #10;
+        // Test 1: Normal instruction
+        @(posedge clk);
+        #1;
+
+        if (valid_out !== 1'b1 ||
+            alu_result_out !== 64'd30 ||
+            store_data_out !== 64'd100 ||
+            rd_out !== 5'd5 ||
+            RegWrite_out !== 1'b1 ||
+            MemRead_out !== 1'b0 ||
+            MemWrite_out !== 1'b0 ||
+            MemToReg_out !== 1'b0)
+            $fatal(1, "EX_MEM Test 1 failed: Normal instruction");
+
+        $display("PASS: EX_MEM normal instruction");
+
+        // Test 2: Synchronous reset behavior
+        @(negedge clk);
+        reset = 1;
+
+        // Outputs must remain unchanged before the next rising edge
+        #1;
+
+        if (valid_out !== 1'b1 ||
+            alu_result_out !== 64'd30 ||
+            store_data_out !== 64'd100 ||
+            rd_out !== 5'd5)
+            $fatal(1, "EX_MEM Test 2 failed: Reset was not synchronous");
+
+        $display("PASS: Reset does not affect outputs before posedge");
+
+        // Reset takes effect at the next rising edge
+        @(posedge clk);
+        #1;
+
+        if (valid_out !== 1'b0 ||
+            alu_result_out !== 64'd0 ||
+            store_data_out !== 64'd0 ||
+            rd_out !== 5'd0 ||
+            RegWrite_out !== 1'b0 ||
+            MemRead_out !== 1'b0 ||
+            MemWrite_out !== 1'b0 ||
+            MemToReg_out !== 1'b0)
+            $fatal(1, "EX_MEM Test 3 failed: Reset outputs");
+
+        $display("PASS: Synchronous reset clears all outputs");
+
+        // Release reset
+        @(negedge clk);
+        reset = 0;
 
         // Test 3: Load instruction
         valid_in = 1;
@@ -108,9 +142,24 @@ module tb_ex_mem;
         MemWrite_in = 0;
         MemToReg_in = 1;
 
-        #10;
+        @(posedge clk);
+        #1;
+
+        if (valid_out !== 1'b1 ||
+            alu_result_out !== 64'd200 ||
+            store_data_out !== 64'd0 ||
+            rd_out !== 5'd10 ||
+            RegWrite_out !== 1'b1 ||
+            MemRead_out !== 1'b1 ||
+            MemWrite_out !== 1'b0 ||
+            MemToReg_out !== 1'b1)
+            $fatal(1, "EX_MEM Test 4 failed: Load instruction");
+
+        $display("PASS: EX_MEM Load instruction");
 
         // Test 4: Store instruction
+        @(negedge clk);
+
         valid_in = 1;
 
         alu_result_in = 64'd300;
@@ -122,9 +171,24 @@ module tb_ex_mem;
         MemWrite_in = 1;
         MemToReg_in = 0;
 
-        #10;
+        @(posedge clk);
+        #1;
+
+        if (valid_out !== 1'b1 ||
+            alu_result_out !== 64'd300 ||
+            store_data_out !== 64'd500 ||
+            rd_out !== 5'd0 ||
+            RegWrite_out !== 1'b0 ||
+            MemRead_out !== 1'b0 ||
+            MemWrite_out !== 1'b1 ||
+            MemToReg_out !== 1'b0)
+            $fatal(1, "EX_MEM Test 5 failed: Store instruction");
+
+        $display("PASS: EX_MEM Store instruction");
 
         // Test 5: Bubble
+        @(negedge clk);
+
         valid_in = 0;
 
         alu_result_in = 64'd999;
@@ -136,9 +200,25 @@ module tb_ex_mem;
         MemWrite_in = 1;
         MemToReg_in = 1;
 
-        #10;
+        @(posedge clk);
+        #1;
 
-        $display("EX_MEM Testbench Finished");
+        if (valid_out !== 1'b0 ||
+            alu_result_out !== 64'd999 ||
+            store_data_out !== 64'd888 ||
+            rd_out !== 5'd15 ||
+            RegWrite_out !== 1'b1 ||
+            MemRead_out !== 1'b1 ||
+            MemWrite_out !== 1'b1 ||
+            MemToReg_out !== 1'b1)
+            $fatal(1, "EX_MEM Test 6 failed: Bubble update");
+
+        $display("PASS: EX_MEM Bubble update");
+
+        $display("--------------------------------");
+        $display("ALL EX_MEM TESTS PASSED");
+        $display("--------------------------------");
+
         $finish;
 
     end

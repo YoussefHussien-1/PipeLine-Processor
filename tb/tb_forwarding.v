@@ -1,4 +1,3 @@
-
 `timescale 1ns / 1ps
 
 module tb_forwarding;
@@ -16,14 +15,11 @@ module tb_forwarding;
     ForwardingUnit uut (
         .rs1(rs1),
         .rs2(rs2),
-
         .exmem_rd(exmem_rd),
         .exmem_RegWrite(exmem_RegWrite),
         .exmem_MemRead(exmem_MemRead),
-
         .memwb_rd(memwb_rd),
         .memwb_RegWrite(memwb_RegWrite),
-
         .ForwardA(ForwardA),
         .ForwardB(ForwardB)
     );
@@ -52,8 +48,11 @@ module tb_forwarding;
         exmem_MemRead = 0;
 
         #10;
-        $display("Test 1: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
+
+        if (ForwardA !== 2'b10 || ForwardB !== 2'b00)
+            $fatal(1, "Forwarding Test 1 failed: EX/MEM to A");
+
+        $display("PASS: EX/MEM forwarding to A");
 
         // Test 2: MEM/WB forwarding to B
         exmem_RegWrite = 0;
@@ -61,39 +60,57 @@ module tb_forwarding;
         memwb_RegWrite = 1;
 
         #10;
-        $display("Test 2: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
 
-        // Test 3: EX/MEM has priority
+        if (ForwardA !== 2'b00 || ForwardB !== 2'b01)
+            $fatal(1, "Forwarding Test 2 failed: MEM/WB to B");
+
+        $display("PASS: MEM/WB forwarding to B");
+
+        // Test 3: EX/MEM has priority over MEM/WB
         exmem_rd = 5;
         exmem_RegWrite = 1;
+        exmem_MemRead = 0;
+
         memwb_rd = 5;
         memwb_RegWrite = 1;
 
         #10;
-        $display("Test 3: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
+
+        if (ForwardA !== 2'b10 || ForwardB !== 2'b00)
+            $fatal(1, "Forwarding Test 3 failed: Priority");
+
+        $display("PASS: EX/MEM priority");
 
         // Test 4: Do not forward from EX/MEM Load
         exmem_rd = 5;
         exmem_RegWrite = 1;
         exmem_MemRead = 1;
+
         memwb_RegWrite = 0;
 
         #10;
-        $display("Test 4: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
+
+        if (ForwardA !== 2'b00 || ForwardB !== 2'b00)
+            $fatal(1, "Forwarding Test 4 failed: Load forwarding");
+
+        $display("PASS: No forwarding from EX/MEM Load");
 
         // Test 5: Never forward from x0
         rs1 = 0;
+        rs2 = 0;
+
         exmem_rd = 0;
         exmem_MemRead = 0;
+
         memwb_rd = 0;
         memwb_RegWrite = 1;
 
         #10;
-        $display("Test 5: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
+
+        if (ForwardA !== 2'b00 || ForwardB !== 2'b00)
+            $fatal(1, "Forwarding Test 5 failed: x0");
+
+        $display("PASS: No forwarding from x0");
 
         // Test 6: Forward both inputs independently
         rs1 = 5;
@@ -107,11 +124,25 @@ module tb_forwarding;
         memwb_RegWrite = 1;
 
         #10;
-        $display("Test 6: ForwardA=%b, ForwardB=%b",
-                 ForwardA, ForwardB);
+
+        if (ForwardA !== 2'b01 || ForwardB !== 2'b10)
+            $fatal(1, "Forwarding Test 6 failed: Independent forwarding");
+
+        $display("PASS: Independent forwarding");
+
+        // Test 7: No forwarding when RegWrite is disabled
+        exmem_RegWrite = 0;
+        memwb_RegWrite = 0;
+
+        #10;
+
+        if (ForwardA !== 2'b00 || ForwardB !== 2'b00)
+            $fatal(1, "Forwarding Test 7 failed: RegWrite disabled");
+
+        $display("PASS: No forwarding when RegWrite is disabled");
 
         $display("--------------------------------");
-        $display("Forwarding Unit Testbench Finished");
+        $display("ALL FORWARDING TESTS PASSED");
         $display("--------------------------------");
 
         $finish;
