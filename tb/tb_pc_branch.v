@@ -64,9 +64,8 @@ immediate = 0;
         @(posedge clk);
         #1;
         if (pc !== 64'd0)
-            $display("FAIL: Reset");
-        else
-            $display("PASS: Reset");
+            $fatal(1, "PC reset check failed");
+        $display("PASS: Reset");
 
         // Test 2: Normal increment
         reset = 0;
@@ -75,16 +74,14 @@ immediate = 0;
         @(posedge clk);
         #1;
         if (pc !== 64'd4)
-            $display("FAIL: PC Increment to 4");
-        else
-            $display("PASS: PC Increment to 4");
+            $fatal(1, "PC increment to 4 check failed");
+        $display("PASS: PC Increment to 4");
 
         @(posedge clk);
         #1;
         if (pc !== 64'd8)
-            $display("FAIL: PC Increment to 8");
-        else
-            $display("PASS: PC Increment to 8");
+            $fatal(1, "PC increment to 8 check failed");
+        $display("PASS: PC Increment to 8");
 
         // Test 3: Stall
         pc_enable = 0;
@@ -92,9 +89,8 @@ immediate = 0;
         @(posedge clk);
         #1;
         if (pc !== 64'd8)
-            $display("FAIL: PC Hold");
-        else
-            $display("PASS: PC Hold");
+            $fatal(1, "PC hold check failed");
+        $display("PASS: PC Hold");
 
         // Test 4: Branch Redirect
         redirect_valid = 1;
@@ -103,9 +99,17 @@ immediate = 0;
         @(posedge clk);
         #1;
         if (pc !== 64'd100)
-            $display("FAIL: Branch Redirect");
-        else
-            $display("PASS: Branch Redirect");
+            $fatal(1, "PC redirect check failed");
+        $display("PASS: Branch Redirect");
+
+        // A redirect must win even when normal PC advance is enabled.
+        redirect_pc = 64'd200;
+        pc_enable = 1;
+        @(posedge clk);
+        #1;
+        if (pc !== 64'd200)
+            $fatal(1, "PC redirect priority over enable check failed");
+        $display("PASS: Redirect priority over PC enable");
         // BranchUnit Tests
 
 // Test 1: BEQ - Equal operands
@@ -116,18 +120,16 @@ operand_b = 64'd10;
 #1;
 
 if (branch_taken !== 1'b1)
-    $display("FAIL: BEQ Equal");
-else
-    $display("PASS: BEQ Equal");
+    $fatal(1, "BEQ equal comparison failed");
+$display("PASS: BEQ Equal");
 
 // Test 2: BEQ - Not equal operands
 operand_b = 64'd20;
 #1;
 
 if (branch_taken !== 1'b0)
-    $display("FAIL: BEQ Not Equal");
-else
-    $display("PASS: BEQ Not Equal");
+    $fatal(1, "BEQ not-equal comparison failed");
+$display("PASS: BEQ Not Equal");
 
 // Test 3: BLT - Negative less than positive
 BranchEQ = 0;
@@ -137,18 +139,16 @@ operand_b = 64'd3;
 #1;
 
 if (branch_taken !== 1'b1)
-    $display("FAIL: BLT Negative < Positive");
-else
-    $display("PASS: BLT Negative < Positive");
+    $fatal(1, "BLT negative-less-than-positive comparison failed");
+$display("PASS: BLT Negative < Positive");
     // Test 4: BLT - Positive not less than negative
 operand_a = 64'd5;
 operand_b = -64'sd3;
 #1;
 
 if (branch_taken !== 1'b0)
-    $display("FAIL: BLT Positive < Negative");
-else
-    $display("PASS: BLT Positive < Negative");
+    $fatal(1, "BLT positive-not-less-than-negative comparison failed");
+$display("PASS: BLT Positive < Negative");
 
 // Test 5: Branch Target Calculation
 BranchEQ = 0;
@@ -158,9 +158,8 @@ immediate = 64'd20;
 #1;
 
 if (branch_target !== 64'd120)
-    $display("FAIL: Branch Target");
-else
-    $display("PASS: Branch Target");
+    $fatal(1, "Branch target calculation failed");
+$display("PASS: Branch Target");
         $display("All PC tests completed.");
         $finish;
 
