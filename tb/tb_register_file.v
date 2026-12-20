@@ -52,6 +52,21 @@ module tb_register_file;
             read_data2 !== 64'h1234_5678_9ABC_DEF0)
             $fatal(1, "Asynchronous register read after write failed");
 
+        // Both asynchronous read ports must independently select registers.
+        @(negedge clk);
+        rd = 5'd8;
+        write_data = 64'h0FED_CBA9_8765_4321;
+        RegWrite = 1'b1;
+        @(posedge clk);
+        #1;
+        RegWrite = 1'b0;
+        rs1 = 5'd7;
+        rs2 = 5'd8;
+        #1;
+        if (read_data1 !== 64'h1234_5678_9ABC_DEF0 ||
+            read_data2 !== 64'h0FED_CBA9_8765_4321)
+            $fatal(1, "Independent simultaneous read-port check failed");
+
         // Writes to x0 must be ignored and both read ports must remain zero.
         rs1 = 5'd0;
         rs2 = 5'd0;

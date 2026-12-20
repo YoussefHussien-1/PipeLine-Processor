@@ -50,9 +50,8 @@ module tb_if_id;
 
         if (valid_out !== 1'b0 || pc_out !== 64'd0 ||
             instruction_out !== 32'd0)
-            $display("FAIL: Reset");
-        else
-            $display("PASS: Reset");
+            $fatal(1, "IF_ID reset check failed");
+        $display("PASS: Reset");
 
         // Test 2: Capture
         reset = 0;
@@ -66,9 +65,8 @@ module tb_if_id;
 
         if (valid_out !== 1'b1 || pc_out !== 64'd100 ||
             instruction_out !== 32'h00A50533)
-            $display("FAIL: Capture");
-        else
-            $display("PASS: Capture");
+            $fatal(1, "IF_ID capture check failed");
+        $display("PASS: Capture");
 
         // Test 3: Hold
         enable = 0;
@@ -81,21 +79,23 @@ module tb_if_id;
 
         if (valid_out !== 1'b1 || pc_out !== 64'd100 ||
             instruction_out !== 32'h00A50533)
-            $display("FAIL: Hold");
-        else
-            $display("PASS: Hold");
+            $fatal(1, "IF_ID hold check failed");
+        $display("PASS: Hold");
 
         // Test 4: Flush
         flush = 1;
+        enable = 1;
+        valid_in = 1;
+        pc_in = 64'd300;
+        instruction_in = 32'hFFFFFFFF;
 
         @(posedge clk);
         #1;
 
         if (valid_out !== 1'b0 || pc_out !== 64'd0 ||
             instruction_out !== 32'd0)
-            $display("FAIL: Flush");
-        else
-            $display("PASS: Flush");
+            $fatal(1, "IF_ID flush priority check failed");
+        $display("PASS: Flush priority over capture");
 
         $display("All IF_ID tests completed.");
         $finish;
